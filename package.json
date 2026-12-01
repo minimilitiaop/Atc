@@ -1,0 +1,20 @@
+{
+  "name": "fb-cookie-converter",
+  "version": "1.0.0",
+  "description": "Professional Facebook Cookie ↔ AppState Converter with Live Validation",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": ["facebook", "cookie", "appstate", "converter", "validator"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.7.7",
+    "express": "^4.21.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}
