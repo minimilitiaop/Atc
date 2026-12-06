@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>FB Cookie Converter — Premium</title>
+<title>FB Cookie Converter Pro — Cookie · AppState · Netscape</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
@@ -13,7 +13,6 @@
 <style>
   :root {
     --bg: #0a0b10;
-    --bg-2: #11131c;
     --card: rgba(22, 24, 35, 0.72);
     --border: rgba(255, 255, 255, 0.08);
     --border-strong: rgba(255, 255, 255, 0.14);
@@ -29,18 +28,8 @@
     --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.7);
     --gradient: linear-gradient(135deg, #6d5dfc 0%, #00d4ff 100%);
   }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  html,
-  body {
-    height: 100%;
-  }
-
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
   body {
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     background: var(--bg);
@@ -50,256 +39,145 @@
     overflow-x: hidden;
     position: relative;
   }
-
-  /* Ambient background glow */
-  body::before,
-  body::after {
-    content: "";
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(120px);
-    opacity: 0.35;
-    pointer-events: none;
-    z-index: 0;
+  body::before, body::after {
+    content: ""; position: fixed; border-radius: 50%;
+    filter: blur(120px); opacity: 0.35; pointer-events: none; z-index: 0;
   }
   body::before {
-    width: 560px;
-    height: 560px;
+    width: 560px; height: 560px;
     background: radial-gradient(circle, #6d5dfc 0%, transparent 70%);
-    top: -180px;
-    left: -120px;
+    top: -180px; left: -120px;
   }
   body::after {
-    width: 620px;
-    height: 620px;
+    width: 620px; height: 620px;
     background: radial-gradient(circle, #00d4ff 0%, transparent 70%);
-    bottom: -220px;
-    right: -180px;
-    opacity: 0.25;
+    bottom: -220px; right: -180px; opacity: 0.25;
   }
-
   .wrapper {
-    position: relative;
-    z-index: 1;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 40px 24px 80px;
+    position: relative; z-index: 1; max-width: 1200px;
+    margin: 0 auto; padding: 40px 24px 80px;
   }
-
-  /* ---------- Header ---------- */
-  header {
-    text-align: center;
-    margin-bottom: 40px;
-  }
-
+  header { text-align: center; margin-bottom: 32px; }
   .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 16px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border);
-    border-radius: 100px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-2);
-    margin-bottom: 22px;
-    backdrop-filter: blur(8px);
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 8px 16px; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border); border-radius: 100px;
+    font-size: 13px; font-weight: 500; color: var(--text-2);
+    margin-bottom: 22px; backdrop-filter: blur(8px);
   }
-
   .brand-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--success);
-    box-shadow: 0 0 12px var(--success);
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success); box-shadow: 0 0 12px var(--success);
     animation: pulse 2s infinite;
   }
-
   @keyframes pulse {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.6; transform: scale(0.85); }
   }
-
   h1 {
-    font-size: clamp(30px, 4.5vw, 46px);
-    font-weight: 800;
+    font-size: clamp(28px, 4.2vw, 44px); font-weight: 800;
     letter-spacing: -0.03em;
     background: linear-gradient(180deg, #ffffff 0%, #b8bdd0 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
+    -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
-    margin-bottom: 14px;
-    line-height: 1.1;
+    margin-bottom: 14px; line-height: 1.1;
   }
-
   .subtitle {
-    color: var(--text-2);
-    font-size: 16px;
-    max-width: 560px;
-    margin: 0 auto;
+    color: var(--text-2); font-size: 15px;
+    max-width: 620px; margin: 0 auto;
   }
 
-  /* ---------- Tabs ---------- */
-  .tabs {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    padding: 6px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    width: fit-content;
-    margin: 0 auto 32px;
-    backdrop-filter: blur(10px);
-  }
-
-  .tab {
-    padding: 11px 22px;
-    border-radius: 10px;
-    border: none;
-    background: transparent;
-    color: var(--text-2);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .tab:hover {
-    color: var(--text);
-  }
-
-  .tab.active {
-    background: var(--gradient);
-    color: #fff;
-    box-shadow: 0 8px 24px -8px rgba(109, 93, 252, 0.6);
-  }
-
-  .tab svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  /* ---------- Panels ---------- */
-  .panel {
-    display: none;
-  }
-  .panel.active {
-    display: block;
-    animation: fadeIn 0.35s ease;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .grid {
+  /* ========== Converter Grid ========== */
+  .converters {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 22px;
   }
 
-  @media (max-width: 900px) {
-    .grid { grid-template-columns: 1fr; }
-  }
-
-  /* ---------- Cards ---------- */
   .card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 24px;
+    padding: 22px;
     backdrop-filter: blur(20px);
     box-shadow: var(--shadow);
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
-
   .card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
+    content: ""; position: absolute; inset: 0;
+    border-radius: inherit; padding: 1px;
     background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent 40%);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+    -webkit-mask-composite: xor; mask-composite: exclude;
     pointer-events: none;
   }
-
   .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-    gap: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; gap: 12px; flex-wrap: wrap;
   }
-
   .card-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    font-size: 14px; font-weight: 600; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
   }
-
   .card-title .icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    display: grid;
-    place-items: center;
+    width: 30px; height: 30px; border-radius: 8px;
+    display: grid; place-items: center;
     background: rgba(109, 93, 252, 0.12);
     border: 1px solid rgba(109, 93, 252, 0.25);
     color: var(--accent);
   }
-
-  .card-title .icon svg {
-    width: 14px;
-    height: 14px;
+  .card-title .icon svg { width: 14px; height: 14px; }
+  .card-title .icon.cyan {
+    background: rgba(0, 212, 255, 0.12);
+    border-color: rgba(0, 212, 255, 0.25);
+    color: var(--accent-2);
+  }
+  .card-title .icon.green {
+    background: rgba(34, 201, 138, 0.12);
+    border-color: rgba(34, 201, 138, 0.25);
+    color: var(--success);
+  }
+  .card-title .icon.orange {
+    background: rgba(245, 185, 66, 0.12);
+    border-color: rgba(245, 185, 66, 0.25);
+    color: var(--warning);
   }
 
   .badge {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 100px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-    color: var(--text-2);
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    font-size: 10.5px; font-weight: 600; padding: 4px 10px;
+    border-radius: 100px; background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border); color: var(--text-2);
+    letter-spacing: 0.02em; text-transform: uppercase;
+  }
+
+  .io-label {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin: 10px 0 6px;
   }
 
   textarea {
     width: 100%;
-    min-height: 220px;
+    min-height: 160px;
     background: rgba(0, 0, 0, 0.28);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 12px 14px;
     color: var(--text);
     font-family: "JetBrains Mono", monospace;
-    font-size: 12.5px;
-    line-height: 1.65;
+    font-size: 12px;
+    line-height: 1.6;
     resize: vertical;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
-
   textarea:focus {
     border-color: rgba(109, 93, 252, 0.6);
     box-shadow: 0 0 0 3px rgba(109, 93, 252, 0.15);
   }
-
   textarea::placeholder {
     color: var(--muted);
     font-family: "Inter", sans-serif;
@@ -307,270 +185,151 @@
   }
 
   .btn-row {
-    display: flex;
-    gap: 10px;
-    margin-top: 14px;
-    flex-wrap: wrap;
+    display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;
   }
-
   .btn {
-    padding: 11px 20px;
-    border-radius: 10px;
+    padding: 10px 18px; border-radius: 10px;
     border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    background: rgba(255,255,255,0.04);
+    color: var(--text); font-family: inherit;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
     transition: all 0.18s ease;
   }
-
   .btn:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255,255,255,0.08);
     border-color: var(--border-strong);
   }
-
-  .btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .btn svg {
-    width: 15px;
-    height: 15px;
-  }
-
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn svg { width: 15px; height: 15px; }
   .btn-primary {
-    background: var(--gradient);
-    border: none;
-    color: #fff;
+    background: var(--gradient); border: none; color: #fff;
     box-shadow: 0 8px 24px -8px rgba(109, 93, 252, 0.7);
   }
-
   .btn-primary:hover:not(:disabled) {
-    background: var(--gradient);
     filter: brightness(1.1);
     box-shadow: 0 12px 30px -8px rgba(109, 93, 252, 0.85);
   }
+  .btn-ghost { background: transparent; }
 
-  .btn-ghost {
-    background: transparent;
-  }
-
-  /* ---------- Status / Result ---------- */
   .status {
-    margin-top: 20px;
-    padding: 14px 16px;
-    border-radius: 12px;
-    font-size: 13px;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.02);
-    color: var(--text-2);
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+    font-size: 12.5px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02); color: var(--text-2);
     display: none;
   }
-
-  .status.show {
-    display: block;
-    animation: fadeIn 0.3s ease;
-  }
-
+  .status.show { display: block; animation: fadeIn 0.3s ease; }
   .status.error {
-    border-color: rgba(255, 84, 112, 0.3);
-    background: rgba(255, 84, 112, 0.08);
-    color: #ffb3c0;
+    border-color: rgba(255,84,112,0.3);
+    background: rgba(255,84,112,0.08); color: #ffb3c0;
   }
-
   .status.success {
-    border-color: rgba(34, 201, 138, 0.3);
-    background: rgba(34, 201, 138, 0.08);
-    color: #a6f0cd;
+    border-color: rgba(34,201,138,0.3);
+    background: rgba(34,201,138,0.08); color: #a6f0cd;
   }
 
-  /* ---------- Validation log ---------- */
-  .validation {
-    margin-top: 20px;
-    border-radius: 12px;
+  .result-box { margin-top: 14px; display: none; }
+  .result-box.show { display: block; animation: fadeIn 0.35s ease; }
+
+  .result-label {
+    font-size: 11.5px; font-weight: 600; color: var(--text-2);
+    margin-bottom: 8px; display: flex; justify-content: space-between;
+    align-items: center; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .copy-btn {
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 10px; font-size: 11px;
+    font-weight: 600; color: var(--text-2); cursor: pointer;
+    transition: all 0.18s; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-transform: none; letter-spacing: 0;
+  }
+  .copy-btn:hover {
+    background: rgba(255,255,255,0.06); color: var(--text);
+  }
+  .copy-btn.copied {
+    background: rgba(34,201,138,0.15);
+    border-color: rgba(34,201,138,0.4); color: var(--success);
+  }
+  .result-content {
+    background: rgba(0, 0, 0, 0.35);
     border: 1px solid var(--border);
-    background: rgba(0, 0, 0, 0.25);
-    overflow: hidden;
-    display: none;
-  }
-
-  .validation.show { display: block; }
-
-  .validation-head {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .val-status {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 100px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .val-status.valid {
-    background: rgba(34, 201, 138, 0.15);
-    color: var(--success);
-  }
-  .val-status.invalid,
-  .val-status.expired,
-  .val-status.error {
-    background: rgba(255, 84, 112, 0.15);
-    color: var(--error);
-  }
-  .val-status.unknown,
-  .val-status.offline {
-    background: rgba(245, 185, 66, 0.15);
-    color: var(--warning);
-  }
-
-  .validation-log {
-    padding: 8px 0;
-    max-height: 260px;
-    overflow-y: auto;
+    border-radius: 12px;
+    padding: 12px 14px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
+    font-size: 12px; line-height: 1.6;
+    color: #d6dbe8; word-break: break-all; white-space: pre-wrap;
+    max-height: 300px; overflow-y: auto;
   }
 
+  .validation {
+    margin-top: 14px; border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(0,0,0,0.25); overflow: hidden; display: none;
+  }
+  .validation.show { display: block; }
+  .validation-head {
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; font-weight: 600;
+  }
+  .val-status {
+    font-size: 10px; font-weight: 700; padding: 4px 9px;
+    border-radius: 100px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .val-status.valid { background: rgba(34,201,138,0.15); color: var(--success); }
+  .val-status.invalid, .val-status.expired, .val-status.error {
+    background: rgba(255,84,112,0.15); color: var(--error);
+  }
+  .val-status.unknown, .val-status.offline {
+    background: rgba(245,185,66,0.15); color: var(--warning);
+  }
+  .validation-log {
+    padding: 6px 0; max-height: 220px; overflow-y: auto;
+    font-family: "JetBrains Mono", monospace; font-size: 11.5px;
+  }
   .log-line {
-    padding: 6px 16px;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    line-height: 1.5;
+    padding: 5px 14px; display: flex; gap: 10px;
+    align-items: flex-start; line-height: 1.5;
   }
-
   .log-line + .log-line {
-    border-top: 1px solid rgba(255, 255, 255, 0.03);
+    border-top: 1px solid rgba(255,255,255,0.03);
   }
-
-  .log-icon {
-    flex-shrink: 0;
-    width: 16px;
-    text-align: center;
-    font-size: 11px;
-  }
-
+  .log-icon { flex-shrink: 0; width: 14px; text-align: center; font-size: 10px; }
   .log-line.success { color: #a6f0cd; }
   .log-line.error { color: #ffb3c0; }
   .log-line.warn { color: #ffd98a; }
   .log-line.info { color: #9ec5ff; }
 
-  /* ---------- Result box ---------- */
-  .result-box {
-    margin-top: 20px;
-    display: none;
-  }
-
-  .result-box.show {
-    display: block;
-    animation: fadeIn 0.35s ease;
-  }
-
-  .result-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-2);
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .copy-btn {
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-2);
-    cursor: pointer;
-    transition: all 0.18s;
-    font-family: inherit;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-
-  .copy-btn:hover {
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--text);
-  }
-
-  .copy-btn.copied {
-    background: rgba(34, 201, 138, 0.15);
-    border-color: rgba(34, 201, 138, 0.4);
-    color: var(--success);
-  }
-
-  .result-content {
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 12.5px;
-    line-height: 1.7;
-    color: #d6dbe8;
-    word-break: break-all;
-    white-space: pre-wrap;
-    max-height: 320px;
-    overflow-y: auto;
-  }
-
-  /* ---------- Loader ---------- */
   .spinner {
-    display: none;
-    width: 15px;
-    height: 15px;
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    border-top-color: #fff;
-    border-radius: 50%;
+    display: none; width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: #fff; border-radius: 50%;
     animation: spin 0.7s linear infinite;
   }
-
   .spinner.show { display: inline-block; }
-
-  @keyframes spin {
-    to { transform: rotate(360deg); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
-  /* ---------- Footer ---------- */
   footer {
-    text-align: center;
-    margin-top: 60px;
-    color: var(--muted);
-    font-size: 12.5px;
+    text-align: center; margin-top: 50px;
+    color: var(--muted); font-size: 12px;
   }
 
-  footer a {
-    color: var(--text-2);
-    text-decoration: none;
-  }
-  footer a:hover { color: var(--text); }
-
-  /* Scrollbar */
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
+    background: rgba(255,255,255,0.1); border-radius: 4px;
   }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+  @media (max-width: 480px) {
+    .converters { grid-template-columns: 1fr; }
+    .wrapper { padding: 24px 14px 60px; }
+  }
 </style>
 </head>
 <body>
@@ -579,348 +338,466 @@
   <header>
     <div class="brand">
       <span class="brand-dot"></span>
-      Premium Converter · v1.0
+      Premium Converter · v2.0
     </div>
-    <h1>Facebook Cookie ↔ AppState</h1>
+    <h1>Cookie · AppState · Netscape</h1>
     <p class="subtitle">
-      Seamlessly convert between AppState JSON and cookie strings with instant
-      live validation against Facebook.
+      Convert between all three formats with instant live validation against Facebook.
     </p>
   </header>
 
-  <div class="tabs" role="tablist">
-    <button class="tab active" data-tab="app2cookie" role="tab">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M7 16V4m0 0L3 8m4-4l4 4"/>
-        <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
-      </svg>
-      AppState → Cookie
-    </button>
-    <button class="tab" data-tab="cookie2app" role="tab">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M7 16V4m0 0L3 8m4-4l4 4"/>
-        <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
-      </svg>
-      Cookie → AppState
-    </button>
+  <div class="converters">
+
+    <!-- ========== 1. AppState → Cookie ========== -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7V4h16v3M9 20h6M12 4v16"/>
+            </svg>
+          </span>
+          AppState → Cookie
+        </div>
+        <span class="badge">JSON → String</span>
+      </div>
+      <div class="io-label">AppState Input</div>
+      <textarea id="as-in" placeholder='[{"key":"c_user","value":"1000...","domain":"facebook.com","path":"/","hostOnly":false,"creation":"...","lastAccessed":"..."}]' spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-convert="appstate-to-cookie">
+          <span class="spinner"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+          Convert
+        </button>
+        <button class="btn btn-ghost" data-clear="as-in">Clear</button>
+      </div>
+      <div class="status" id="as-c-status"></div>
+      <div class="result-box" id="as-c-result">
+        <div class="result-label">
+          <span>🍪 Cookie Output</span>
+          <button class="copy-btn" data-copy="as-c-out">Copy</button>
+        </div>
+        <div class="result-content" id="as-c-out"></div>
+      </div>
+      <div class="validation" id="as-c-val">
+        <div class="validation-head">
+          <span>🔍 Validation</span>
+          <span class="val-status" id="as-c-val-status">—</span>
+        </div>
+        <div class="validation-log" id="as-c-val-log"></div>
+      </div>
+    </div>
+
+    <!-- ========== 2. Cookie → AppState ========== -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="icon cyan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M11 6l-6 6 6 6"/>
+            </svg>
+          </span>
+          Cookie → AppState
+        </div>
+        <span class="badge">String → JSON</span>
+      </div>
+      <div class="io-label">Cookie Input</div>
+      <textarea id="ck-in" placeholder="c_user=1000...; xs=...; datr=...; sb=..." spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-convert="cookie-to-appstate">
+          <span class="spinner"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+          Convert
+        </button>
+        <button class="btn btn-ghost" data-clear="ck-in">Clear</button>
+      </div>
+      <div class="status" id="ck-a-status"></div>
+      <div class="result-box" id="ck-a-result">
+        <div class="result-label">
+          <span>📦 AppState Output</span>
+          <button class="copy-btn" data-copy="ck-a-out">Copy</button>
+        </div>
+        <div class="result-content" id="ck-a-out"></div>
+      </div>
+      <div class="validation" id="ck-a-val">
+        <div class="validation-head">
+          <span>🔍 Validation</span>
+          <span class="val-status" id="ck-a-val-status">—</span>
+        </div>
+        <div class="validation-log" id="ck-a-val-log"></div>
+      </div>
+    </div>
+
+    <!-- ========== 3. Netscape → Cookie ========== -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </span>
+          Netscape → Cookie
+        </div>
+        <span class="badge">Extension → String</span>
+      </div>
+      <div class="io-label">Netscape Input</div>
+      <textarea id="ns-in" placeholder='[{"name":"c_user","value":"1000...","domain":".facebook.com","path":"/","secure":true,"httpOnly":false,"sameSite":"no_restriction","session":false,"expirationDate":1828036528}]' spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-convert="netscape-to-cookie">
+          <span class="spinner"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+          Convert
+        </button>
+        <button class="btn btn-ghost" data-clear="ns-in">Clear</button>
+      </div>
+      <div class="status" id="ns-c-status"></div>
+      <div class="result-box" id="ns-c-result">
+        <div class="result-label">
+          <span>🍪 Cookie Output</span>
+          <button class="copy-btn" data-copy="ns-c-out">Copy</button>
+        </div>
+        <div class="result-content" id="ns-c-out"></div>
+      </div>
+      <div class="validation" id="ns-c-val">
+        <div class="validation-head">
+          <span>🔍 Validation</span>
+          <span class="val-status" id="ns-c-val-status">—</span>
+        </div>
+        <div class="validation-log" id="ns-c-val-log"></div>
+      </div>
+    </div>
+
+    <!-- ========== 4. Cookie → Netscape ========== -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="icon orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M2 12h20"/>
+            </svg>
+          </span>
+          Cookie → Netscape
+        </div>
+        <span class="badge">String → Extension</span>
+      </div>
+      <div class="io-label">Cookie Input</div>
+      <textarea id="ck-ns-in" placeholder="c_user=1000...; xs=...; datr=...; sb=..." spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-convert="cookie-to-netscape">
+          <span class="spinner"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+          Convert
+        </button>
+        <button class="btn btn-ghost" data-clear="ck-ns-in">Clear</button>
+      </div>
+      <div class="status" id="ck-ns-status"></div>
+      <div class="result-box" id="ck-ns-result">
+        <div class="result-label">
+          <span>🌐 Netscape Output</span>
+          <button class="copy-btn" data-copy="ck-ns-out">Copy</button>
+        </div>
+        <div class="result-content" id="ck-ns-out"></div>
+      </div>
+      <div class="validation" id="ck-ns-val">
+        <div class="validation-head">
+          <span>🔍 Validation</span>
+          <span class="val-status" id="ck-ns-val-status">—</span>
+        </div>
+        <div class="validation-log" id="ck-ns-val-log"></div>
+      </div>
+    </div>
+
+    <!-- ========== 5. AppState → Netscape ========== -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 17l6-6-6-6M12 19h8"/>
+            </svg>
+          </span>
+          AppState → Netscape
+        </div>
+        <span class="badge">JSON → Extension</span>
+      </div>
+      <div class="io-label">AppState Input</div>
+      <textarea id="as-ns-in" placeholder='[{"key":"c_user","value":"1000...","domain":"facebook.com","path":"/","hostOnly":false}]' spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-convert="appstate-to-netscape">
+          <span class="spinner"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+          Convert
+        </button>
+        <button class="btn btn-ghost" data-clear="as-ns-in">Clear</button>
+      </div>
+      <div class="status" id="as-ns-status"></div>
+      <div class="result-box" id="as-ns-result">
+        <div class="result-label">
+          <span>🌐 Netscape Output</span>
+          <button class="copy-btn" data-copy="as-ns-out">Copy</button>
+        </div>
+        <div class="result-content" id="as-ns-out"></div>
+      </div>
+      <div class="validation" id="as-ns-val">
+        <div class="validation-head">
+          <span>🔍 Validation</span>
+          <span class="val-status" id="as-ns-val-status">—</span>
+        </div>
+        <div class="validation-log" id="as-ns-val-log"></div>
+      </div>
+    </div>
+
+    <!-- ========== 6. Netscape → AppState ========== -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="icon cyan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 7l-6 6 6 6M12 5H4"/>
+            </svg>
+          </span>
+          Netscape → AppState
+        </div>
+        <span class="badge">Extension → JSON</span>
+      </div>
+      <div class="io-label">Netscape Input</div>
+      <textarea id="ns-as-in" placeholder='[{"name":"c_user","value":"1000...","domain":".facebook.com","path":"/","secure":true,"session":false,"expirationDate":1828036528}]' spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-convert="netscape-to-appstate">
+          <span class="spinner"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+          Convert
+        </button>
+        <button class="btn btn-ghost" data-clear="ns-as-in">Clear</button>
+      </div>
+      <div class="status" id="ns-as-status"></div>
+      <div class="result-box" id="ns-as-result">
+        <div class="result-label">
+          <span>📦 AppState Output</span>
+          <button class="copy-btn" data-copy="ns-as-out">Copy</button>
+        </div>
+        <div class="result-content" id="ns-as-out"></div>
+      </div>
+      <div class="validation" id="ns-as-val">
+        <div class="validation-head">
+          <span>🔍 Validation</span>
+          <span class="val-status" id="ns-as-val-status">—</span>
+        </div>
+        <div class="validation-log" id="ns-as-val-log"></div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- ============ Panel: AppState → Cookie ============ -->
-  <section class="panel active" id="panel-app2cookie">
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">
-          <span class="icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            </svg>
-          </span>
-          AppState Input
-        </div>
-        <span class="badge">JSON Array</span>
-      </div>
-
-      <textarea
-        id="appstateInput"
-        placeholder='Paste your AppState JSON array here, e.g. [{"key":"c_user","value":"1000...","domain":"facebook.com","path":"/","hostOnly":false,"creation":"...","lastAccessed":"..."}]'
-        spellcheck="false"
-      ></textarea>
-
-      <div class="btn-row">
-        <button class="btn btn-primary" id="convertToCookie">
-          <span class="spinner" id="spin1"></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v18M3 12h18"/>
-          </svg>
-          Convert &amp; Validate
-        </button>
-        <button class="btn btn-ghost" id="clearAppstate">Clear</button>
-      </div>
-
-      <div class="status" id="status1"></div>
-
-      <div class="result-box" id="cookieResult">
-        <div class="result-label">
-          <span>🍪 Cookie Result</span>
-          <button class="copy-btn" id="copyCookie">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-            </svg>
-            Copy
-          </button>
-        </div>
-        <div class="result-content" id="cookieOutput"></div>
-      </div>
-
-      <div class="validation" id="val1">
-        <div class="validation-head">
-          <span>🔍 Validation Log</span>
-          <span class="val-status" id="valStatus1">—</span>
-        </div>
-        <div class="validation-log" id="valLog1"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ Panel: Cookie → AppState ============ -->
-  <section class="panel" id="panel-cookie2app">
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">
-          <span class="icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/>
-              <path d="M8.5 8.5v.01M16 12v.01M12 16v.01"/>
-            </svg>
-          </span>
-          Cookie Input
-        </div>
-        <span class="badge">Cookie String</span>
-      </div>
-
-      <textarea
-        id="cookieInput"
-        placeholder="Paste your cookie string here, e.g. c_user=1000...; xs=...; datr=...; sb=..."
-        spellcheck="false"
-      ></textarea>
-
-      <div class="btn-row">
-        <button class="btn btn-primary" id="convertToAppstate">
-          <span class="spinner" id="spin2"></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v18M3 12h18"/>
-          </svg>
-          Convert &amp; Validate
-        </button>
-        <button class="btn btn-ghost" id="clearCookie">Clear</button>
-      </div>
-
-      <div class="status" id="status2"></div>
-
-      <div class="result-box" id="appstateResult">
-        <div class="result-label">
-          <span>📦 AppState Result</span>
-          <button class="copy-btn" id="copyAppstate">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-            </svg>
-            Copy
-          </button>
-        </div>
-        <div class="result-content" id="appstateOutput"></div>
-      </div>
-
-      <div class="validation" id="val2">
-        <div class="validation-head">
-          <span>🔍 Validation Log</span>
-          <span class="val-status" id="valStatus2">—</span>
-        </div>
-        <div class="validation-log" id="valLog2"></div>
-      </div>
-    </div>
-  </section>
-
   <footer>
-    Built with ❤️ Selov · Premium Facebook Cookie Converter · All processing happens securely.
+    ALL RIGHTS RESERVED©· Premium FB Converter v2.0 · Cookie · AppState · Netscape
   </footer>
 </div>
 
 <script>
-  // ---------- Tab switching ----------
-  const tabs = document.querySelectorAll(".tab");
-  const panels = document.querySelectorAll(".panel");
+  // ----- Config map for each converter card -----
+  const CONVERTERS = {
+    "appstate-to-cookie": {
+      inputId: "as-in",
+      endpoint: "/api/appstate-to-cookie",
+      bodyKey: "appstate",
+      outputId: "as-c-out",
+      resultBoxId: "as-c-result",
+      statusId: "as-c-status",
+      valBoxId: "as-c-val",
+      valStatusId: "as-c-val-status",
+      valLogId: "as-c-val-log",
+    },
+    "cookie-to-appstate": {
+      inputId: "ck-in",
+      endpoint: "/api/cookie-to-appstate",
+      bodyKey: "cookie",
+      outputId: "ck-a-out",
+      resultBoxId: "ck-a-result",
+      statusId: "ck-a-status",
+      valBoxId: "ck-a-val",
+      valStatusId: "ck-a-val-status",
+      valLogId: "ck-a-val-log",
+    },
+    "netscape-to-cookie": {
+      inputId: "ns-in",
+      endpoint: "/api/netscape-to-cookie",
+      bodyKey: "netscape",
+      outputId: "ns-c-out",
+      resultBoxId: "ns-c-result",
+      statusId: "ns-c-status",
+      valBoxId: "ns-c-val",
+      valStatusId: "ns-c-val-status",
+      valLogId: "ns-c-val-log",
+    },
+    "cookie-to-netscape": {
+      inputId: "ck-ns-in",
+      endpoint: "/api/cookie-to-netscape",
+      bodyKey: "cookie",
+      outputId: "ck-ns-out",
+      resultBoxId: "ck-ns-result",
+      statusId: "ck-ns-status",
+      valBoxId: "ck-ns-val",
+      valStatusId: "ck-ns-val-status",
+      valLogId: "ck-ns-val-log",
+    },
+    "appstate-to-netscape": {
+      inputId: "as-ns-in",
+      endpoint: "/api/appstate-to-netscape",
+      bodyKey: "appstate",
+      outputId: "as-ns-out",
+      resultBoxId: "as-ns-result",
+      statusId: "as-ns-status",
+      valBoxId: "as-ns-val",
+      valStatusId: "as-ns-val-status",
+      valLogId: "as-ns-val-log",
+    },
+    "netscape-to-appstate": {
+      inputId: "ns-as-in",
+      endpoint: "/api/netscape-to-appstate",
+      bodyKey: "netscape",
+      outputId: "ns-as-out",
+      resultBoxId: "ns-as-result",
+      statusId: "ns-as-status",
+      valBoxId: "ns-as-val",
+      valStatusId: "ns-as-val-status",
+      valLogId: "ns-as-val-log",
+    },
+  };
 
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      tabs.forEach((t) => t.classList.remove("active"));
-      panels.forEach((p) => p.classList.remove("active"));
-      tab.classList.add("active");
-      document.getElementById("panel-" + tab.dataset.tab).classList.add("active");
-    });
-  });
-
-  // ---------- Helpers ----------
-  function showStatus(id, msg, type) {
-    const el = document.getElementById(id);
+  // ----- Helpers -----
+  function showStatus(elId, msg, type) {
+    const el = document.getElementById(elId);
     el.className = "status show " + (type || "");
     el.textContent = msg;
   }
-
-  function hideStatus(id) {
-    document.getElementById(id).className = "status";
+  function hideStatus(elId) {
+    document.getElementById(elId).className = "status";
   }
-
-  function renderValidation(prefix, validation) {
-    const box = document.getElementById("val" + (prefix === 1 ? "1" : "2"));
-    const log = document.getElementById("valLog" + (prefix === 1 ? "1" : "2"));
-    const statusEl = document.getElementById("valStatus" + (prefix === 1 ? "1" : "2"));
-
-    box.classList.add("show");
-    log.innerHTML = "";
-
-    const statusMap = {
-      valid: "VALID",
-      invalid: "INVALID",
-      expired: "EXPIRED",
-      offline: "OFFLINE CHECK OK",
-      unknown: "UNKNOWN",
-      error: "ERROR",
-    };
-    statusEl.textContent = statusMap[validation.status] || "—";
-    statusEl.className = "val-status " + validation.status;
-
-    validation.log.forEach((entry) => {
-      const line = document.createElement("div");
-      line.className = "log-line " + entry.type;
-      const iconMap = {
-        success: "✓",
-        error: "✕",
-        warn: "⚠",
-        info: "ℹ",
-      };
-      line.innerHTML = `<span class="log-icon">${iconMap[entry.type] || "•"}</span><span>${escapeHtml(entry.msg)}</span>`;
-      log.appendChild(line);
-    });
-  }
-
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
   }
-
-  async function copyToClipboard(text, btnEl) {
+  function renderValidation(cfg, validation) {
+    const box = document.getElementById(cfg.valBoxId);
+    const statusEl = document.getElementById(cfg.valStatusId);
+    const logEl = document.getElementById(cfg.valLogId);
+    if (!validation) { box.classList.remove("show"); return; }
+    box.classList.add("show");
+    logEl.innerHTML = "";
+    const statusMap = {
+      valid: "VALID", invalid: "INVALID", expired: "EXPIRED",
+      offline: "OFFLINE OK", unknown: "UNKNOWN", error: "ERROR",
+    };
+    statusEl.textContent = statusMap[validation.status] || "—";
+    statusEl.className = "val-status " + validation.status;
+    validation.log.forEach((entry) => {
+      const line = document.createElement("div");
+      line.className = "log-line " + entry.type;
+      const iconMap = { success: "✓", error: "✕", warn: "⚠", info: "ℹ" };
+      line.innerHTML = `<span class="log-icon">${iconMap[entry.type] || "•"}</span><span>${escapeHtml(entry.msg)}</span>`;
+      logEl.appendChild(line);
+    });
+  }
+  async function copyToClipboard(text, btn) {
     try {
       await navigator.clipboard.writeText(text);
-      const original = btnEl.innerHTML;
-      btnEl.classList.add("copied");
-      btnEl.innerHTML = "✓ Copied";
+      const original = btn.innerHTML;
+      btn.classList.add("copied");
+      btn.innerHTML = "✓ Copied";
       setTimeout(() => {
-        btnEl.classList.remove("copied");
-        btnEl.innerHTML = original;
+        btn.classList.remove("copied");
+        btn.innerHTML = original;
       }, 1500);
-    } catch (e) {
-      // ignore
-    }
+    } catch (e) {}
   }
 
-  // ---------- Convert: AppState → Cookie ----------
-  document.getElementById("convertToCookie").addEventListener("click", async () => {
-    const input = document.getElementById("appstateInput").value.trim();
-    if (!input) {
-      showStatus("status1", "❌ Please paste your AppState JSON first.", "error");
-      return;
-    }
-
-    hideStatus("status1");
-    document.getElementById("cookieResult").classList.remove("show");
-    document.getElementById("val1").classList.remove("show");
-
-    const btn = document.getElementById("convertToCookie");
-    const spinner = document.getElementById("spin1");
-    btn.disabled = true;
-    spinner.classList.add("show");
-
-    try {
-      const res = await fetch("/api/appstate-to-cookie", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ appstate: input }),
-      });
-      const data = await res.json();
-
-      if (!data.success) {
-        showStatus("status1", "❌ " + data.error, "error");
+  // ----- Wire up convert buttons -----
+  document.querySelectorAll("[data-convert]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.dataset.convert;
+      const cfg = CONVERTERS[key];
+      if (!cfg) return;
+      const input = document.getElementById(cfg.inputId).value.trim();
+      if (!input) {
+        showStatus(cfg.statusId, "❌ Please paste your input first.", "error");
         return;
       }
+      hideStatus(cfg.statusId);
+      document.getElementById(cfg.resultBoxId).classList.remove("show");
+      document.getElementById(cfg.valBoxId).classList.remove("show");
 
-      document.getElementById("cookieOutput").textContent = data.cookie;
-      document.getElementById("cookieResult").classList.add("show");
-      showStatus("status1", "✅ Conversion successful — cookie validated below.", "success");
+      const spinner = btn.querySelector(".spinner");
+      btn.disabled = true;
+      if (spinner) spinner.classList.add("show");
 
-      if (data.validation) {
-        renderValidation(1, data.validation);
+      try {
+        const body = {};
+        body[cfg.bodyKey] = input;
+        const res = await fetch(cfg.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showStatus(cfg.statusId, "❌ " + data.error, "error");
+          return;
+        }
+        // Determine output field
+        const outputText = data.cookie || data.appstate || data.netscape || "";
+        document.getElementById(cfg.outputId).textContent = outputText;
+        document.getElementById(cfg.resultBoxId).classList.add("show");
+        showStatus(cfg.statusId, "✅ Conversion successful.", "success");
+        if (data.validation) renderValidation(cfg, data.validation);
+      } catch (e) {
+        showStatus(cfg.statusId, "❌ Network error: " + e.message, "error");
+      } finally {
+        btn.disabled = false;
+        if (spinner) spinner.classList.remove("show");
       }
-    } catch (e) {
-      showStatus("status1", "❌ Network error: " + e.message, "error");
-    } finally {
-      btn.disabled = false;
-      spinner.classList.remove("show");
-    }
+    });
   });
 
-  // ---------- Convert: Cookie → AppState ----------
-  document.getElementById("convertToAppstate").addEventListener("click", async () => {
-    const input = document.getElementById("cookieInput").value.trim();
-    if (!input) {
-      showStatus("status2", "❌ Please paste your cookie string first.", "error");
-      return;
-    }
-
-    hideStatus("status2");
-    document.getElementById("appstateResult").classList.remove("show");
-    document.getElementById("val2").classList.remove("show");
-
-    const btn = document.getElementById("convertToAppstate");
-    const spinner = document.getElementById("spin2");
-    btn.disabled = true;
-    spinner.classList.add("show");
-
-    try {
-      const res = await fetch("/api/cookie-to-appstate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cookie: input }),
+  // ----- Clear buttons -----
+  document.querySelectorAll("[data-clear]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.clear;
+      document.getElementById(id).value = "";
+      // Reset related result/status/validation
+      Object.values(CONVERTERS).forEach((cfg) => {
+        if (cfg.inputId === id) {
+          hideStatus(cfg.statusId);
+          document.getElementById(cfg.resultBoxId).classList.remove("show");
+          document.getElementById(cfg.valBoxId).classList.remove("show");
+        }
       });
-      const data = await res.json();
-
-      if (!data.success) {
-        showStatus("status2", "❌ " + data.error, "error");
-        return;
-      }
-
-      document.getElementById("appstateOutput").textContent = data.appstate;
-      document.getElementById("appstateResult").classList.add("show");
-      showStatus("status2", "✅ Conversion successful — cookie validated below.", "success");
-
-      if (data.validation) {
-        renderValidation(2, data.validation);
-      }
-    } catch (e) {
-      showStatus("status2", "❌ Network error: " + e.message, "error");
-    } finally {
-      btn.disabled = false;
-      spinner.classList.remove("show");
-    }
+    });
   });
 
-  // ---------- Clear buttons ----------
-  document.getElementById("clearAppstate").addEventListener("click", () => {
-    document.getElementById("appstateInput").value = "";
-    document.getElementById("cookieResult").classList.remove("show");
-    document.getElementById("val1").classList.remove("show");
-    hideStatus("status1");
-  });
-
-  document.getElementById("clearCookie").addEventListener("click", () => {
-    document.getElementById("cookieInput").value = "";
-    document.getElementById("appstateResult").classList.remove("show");
-    document.getElementById("val2").classList.remove("show");
-    hideStatus("status2");
-  });
-
-  // ---------- Copy buttons ----------
-  document.getElementById("copyCookie").addEventListener("click", (e) => {
-    const text = document.getElementById("cookieOutput").textContent;
-    if (text) copyToClipboard(text, e.currentTarget);
-  });
-
-  document.getElementById("copyAppstate").addEventListener("click", (e) => {
-    const text = document.getElementById("appstateOutput").textContent;
-    if (text) copyToClipboard(text, e.currentTarget);
+  // ----- Copy buttons -----
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const text = document.getElementById(btn.dataset.copy).textContent;
+      if (text) copyToClipboard(text, btn);
+    });
   });
 </script>
 </body>
