@@ -5,10 +5,50 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json({ limit: "5mb" }));
+app.use(express.json({ limit: "10mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-// ---------- Conversion Utilities ----------
+// ============================================================
+//  CORE HELPERS
+// ============================================================
+
+function parseCookieString(cookieString) {
+  const cookies = {};
+  for (const part of cookieString.trim().split(";")) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq !== -1) {
+      const key = trimmed.slice(0, eq).trim();
+      const value = trimmed.slice(eq + 1).trim();
+      if (key) cookies[key] = value;
+    }
+  }
+  return cookies;
+}
+
+function buildCookieStringFromPairs(pairs) {
+  return pairs.map((p) => `${p.key}=${p.value}`).join("; ");
+}
+
+// Compute expiry from `xs` cookie if present
+function computeExpiryFromXs(cookies) {
+  try {
+    const xs = cookies.xs;
+    if (!xs) return null;
+    const decoded = decodeURIComponent(xs);
+    const parts = decoded.split(":");
+    if (parts.length >= 4) {
+      const ts = parseInt(parts[3], 10);
+      if (!isNaN(ts) && ts > 0) return ts;
+    }
+  } catch (e) {}
+  return null;
+}
+
+// ============================================================
+//  APPSTATE <-> COOKIE
+// ============================================================
 
 function appstateToCookie(appstateInput) {
   try {
@@ -23,14 +63,14 @@ function appstateToCookie(appstateInput) {
       return { success: false, error: "AppState must be a JSON array" };
     }
 
-    const cookieParts = [];
+    const pairs = [];
     for (const item of appstate) {
       const key = item.key || "";
       const value = item.value || "";
-      if (key) cookieParts.push(`${key}=${value}`);
+      if (key) pairs.push({ key, value });
     }
 
-    return { success: true, cookie: cookieParts.join("; ") };
+    return { success: true, cookie: buildCookieStringFromPairs(pairs) };
   } catch (e) {
     return { success: false, error: `Invalid JSON format: ${e.message}` };
   }
@@ -38,27 +78,26 @@ function appstateToCookie(appstateInput) {
 
 function cookieToAppstate(cookieString) {
   try {
-    const appstate = [];
+    const cookies = parseCookieString(cookieString);
+    const xsExpiry = computeExpiryFromXs(cookies);
     const now = new Date().toISOString().replace("Z", ".000Z");
 
-    const parts = cookieString.trim().split("; ");
-    for (const part of parts) {
-      const eqIndex = part.indexOf("=");
-      if (eqIndex !== -1) {
-        const key = part.slice(0, eqIndex).trim();
-        const value = part.slice(eqIndex + 1).trim();
-        if (!key) continue;
-
-        appstate.push({
-          key,
-          value,
-          domain: "facebook.com",
-          path: "/",
-          hostOnly: false,
-          creation: now,
-          lastAccessed: now,
-        });
+    const appstate = [];
+    for (const [key, value] of Object.entries(cookies)) {
+      const entry = {
+        key,
+        value,
+        domain: "facebook.com",
+        path: "/",
+        hostOnly: false,
+        creation: now,
+        lastAccessed: now,
+      };
+      // attach expiration if available for xs / c_user etc
+      if (xsExpiry && (key === "xs" || key === "c_user")) {
+        entry.expirationDate = xsExpiry * 1000;
       }
+      appstate.push(entry);
     }
 
     return {
@@ -71,23 +110,192 @@ function cookieToAppstate(cookieString) {
   }
 }
 
-// ---------- Validation ----------
+// ============================================================
+//  NETSCAPE (JSON) <-> COOKIE / APPSTATE
+//  Netscape = browser-extension style JSON with `name` field
+// ============================================================
+
+function parseNetscapeJson(input) {
+  let arr;
+  if (typeof input === "string") {
+    arr = JSON.parse(input);
+  } else {
+    arr = input;
+  }
+  if (!Array.isArray(arr)) {
+    throw new Error("Netscape must be a JSON array");
+  }
+  // Validate basic shape
+  for (const c of arr) {
+    if (typeof c !== "object" || c === null || !("name" in c)) {
+      throw new Error("Each Netscape entry must have a 'name' field");
+    }
+  }
+  return arr;
+}
+
+function netscapeToCookie(netscapeInput) {
+  try {
+    const arr = parseNetscapeJson(netscapeInput);
+    const parts = arr
+      .filter((c) => c.name)
+      .map((c) => `${c.name}=${c.value ?? ""}`);
+    return { success: true, cookie: parts.join("; ") };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+function cookieToNetscape(cookieString) {
+  try {
+    const cookies = parseCookieString(cookieString);
+    const xsExpiry = computeExpiryFromXs(cookies);
+    const nowSec = Math.floor(Date.now() / 1000);
+    // Default 1-year expiry for cookies without specific expiry
+    const defaultExpiry = nowSec + 365 * 24 * 3600;
+
+    const result = [];
+    for (const [name, value] of Object.entries(cookies)) {
+      // Session-only cookies commonly set by FB
+      const sessionKeys = new Set([
+        "m_pixel_ratio",
+        "wd",
+        "x-referer",
+        "presence",
+      ]);
+      const isSession = sessionKeys.has(name);
+
+      const entry = {
+        name,
+        value,
+        domain: ".facebook.com",
+        hostOnly: false,
+        path: "/",
+        secure: true,
+        httpOnly: ["xs", "datr", "sb", "fr", "pas", "ps_l", "ps_n"].includes(
+          name
+        ),
+        sameSite: "no_restriction",
+        session: isSession,
+        firstPartyDomain: "",
+        partitionKey: null,
+        storeId: null,
+      };
+
+      if (!isSession) {
+        if ((name === "xs" || name === "c_user") && xsExpiry) {
+          entry.expirationDate = xsExpiry;
+        } else {
+          entry.expirationDate = defaultExpiry;
+        }
+      }
+
+      result.push(entry);
+    }
+
+    return {
+      success: true,
+      netscape: JSON.stringify(result, null, 4),
+      netscapeArray: result,
+    };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+function appstateToNetscape(appstateInput) {
+  try {
+    let appstate;
+    if (typeof appstateInput === "string") {
+      appstate = JSON.parse(appstateInput);
+    } else {
+      appstate = appstateInput;
+    }
+    if (!Array.isArray(appstate)) {
+      throw new Error("AppState must be a JSON array");
+    }
+
+    const result = appstate.map((item) => {
+      const name = item.key || item.name || "";
+      const value = item.value ?? "";
+      const expiry = item.expirationDate
+        ? item.expirationDate > 1e12
+          ? item.expirationDate / 1000
+          : item.expirationDate
+        : undefined;
+
+      const entry = {
+        name,
+        value,
+        domain: item.domain || ".facebook.com",
+        hostOnly: item.hostOnly ?? false,
+        path: item.path || "/",
+        secure: true,
+        httpOnly: ["xs", "datr", "sb", "fr", "pas", "ps_l", "ps_n"].includes(
+          name
+        ),
+        sameSite: "no_restriction",
+        session: !expiry,
+        firstPartyDomain: "",
+        partitionKey: null,
+        storeId: null,
+      };
+      if (expiry) entry.expirationDate = expiry;
+      return entry;
+    });
+
+    return {
+      success: true,
+      netscape: JSON.stringify(result, null, 4),
+      netscapeArray: result,
+    };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+function netscapeToAppstate(netscapeInput) {
+  try {
+    const arr = parseNetscapeJson(netscapeInput);
+    const now = new Date().toISOString().replace("Z", ".000Z");
+
+    const result = arr.map((c) => {
+      const entry = {
+        key: c.name,
+        value: c.value ?? "",
+        domain: (c.domain || "facebook.com").replace(/^\./, ""),
+        path: c.path || "/",
+        hostOnly: c.hostOnly ?? false,
+        creation: now,
+        lastAccessed: now,
+      };
+      if (c.expirationDate) {
+        entry.expirationDate =
+          c.expirationDate > 1e12 ? c.expirationDate : c.expirationDate * 1000;
+      }
+      return entry;
+    });
+
+    return {
+      success: true,
+      appstate: JSON.stringify(result, null, 4),
+      appstateArray: result,
+    };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// ============================================================
+//  VALIDATION
+// ============================================================
 
 async function validateCookie(cookieString) {
   const log = [];
   const push = (type, msg) => log.push({ type, msg });
 
   try {
-    // Parse cookies
-    const cookies = {};
-    for (const part of cookieString.trim().split("; ")) {
-      const eq = part.indexOf("=");
-      if (eq !== -1) {
-        cookies[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
-      }
-    }
-
-    // Required cookies
+    const cookies = parseCookieString(cookieString);
     const required = ["c_user", "xs", "datr", "sb"];
     const missing = required.filter((r) => !cookies[r]);
 
@@ -97,15 +305,11 @@ async function validateCookie(cookieString) {
     }
 
     push("success", `c_user: ${cookies.c_user}`);
-    push(
-      "success",
-      `xs: ${(cookies.xs || "").slice(0, 30)}...`
-    );
+    push("success", `xs: ${(cookies.xs || "").slice(0, 30)}...`);
 
-    // Expiry check for xs
-    const xs = cookies.xs || "";
+    // expiry check
     try {
-      const xsDecoded = decodeURIComponent(xs);
+      const xsDecoded = decodeURIComponent(cookies.xs);
       const xsParts = xsDecoded.split(":");
       if (xsParts.length >= 4) {
         const expiry = parseInt(xsParts[3], 10);
@@ -130,7 +334,7 @@ async function validateCookie(cookieString) {
       push("warn", `Could not parse xs expiry: ${e.message}`);
     }
 
-    // Live check with Facebook
+    // live check
     push("info", "Testing with Facebook API...");
     try {
       const res = await axios.get("https://www.facebook.com/me", {
@@ -166,60 +370,89 @@ async function validateCookie(cookieString) {
   }
 }
 
-// ---------- API Routes ----------
+// ============================================================
+//  API ROUTES
+// ============================================================
 
 app.post("/api/appstate-to-cookie", async (req, res) => {
   const { appstate } = req.body;
-  if (!appstate) {
-    return res.status(400).json({ success: false, error: "Missing appstate input" });
-  }
-
+  if (!appstate)
+    return res.status(400).json({ success: false, error: "Missing appstate" });
   const result = appstateToCookie(appstate);
-  if (!result.success) {
-    return res.status(400).json(result);
-  }
-
+  if (!result.success) return res.status(400).json(result);
   const validation = await validateCookie(result.cookie);
   res.json({ ...result, validation });
 });
 
 app.post("/api/cookie-to-appstate", async (req, res) => {
   const { cookie } = req.body;
-  if (!cookie) {
-    return res.status(400).json({ success: false, error: "Missing cookie input" });
-  }
-
+  if (!cookie)
+    return res.status(400).json({ success: false, error: "Missing cookie" });
   const result = cookieToAppstate(cookie);
-  if (!result.success) {
-    return res.status(400).json(result);
-  }
-
+  if (!result.success) return res.status(400).json(result);
   const validation = await validateCookie(cookie);
-  res.json({
-    success: true,
-    appstate: result.appstate,
-    validation,
-  });
+  res.json({ ...result, validation });
+});
+
+app.post("/api/netscape-to-cookie", async (req, res) => {
+  const { netscape } = req.body;
+  if (!netscape)
+    return res.status(400).json({ success: false, error: "Missing netscape" });
+  const result = netscapeToCookie(netscape);
+  if (!result.success) return res.status(400).json(result);
+  const validation = await validateCookie(result.cookie);
+  res.json({ ...result, validation });
+});
+
+app.post("/api/cookie-to-netscape", async (req, res) => {
+  const { cookie } = req.body;
+  if (!cookie)
+    return res.status(400).json({ success: false, error: "Missing cookie" });
+  const result = cookieToNetscape(cookie);
+  if (!result.success) return res.status(400).json(result);
+  const validation = await validateCookie(cookie);
+  res.json({ ...result, validation });
+});
+
+app.post("/api/appstate-to-netscape", async (req, res) => {
+  const { appstate } = req.body;
+  if (!appstate)
+    return res.status(400).json({ success: false, error: "Missing appstate" });
+  const result = appstateToNetscape(appstate);
+  if (!result.success) return res.status(400).json(result);
+  // Build cookie from appstate for validation
+  const cookieRes = appstateToCookie(appstate);
+  const validation = cookieRes.success
+    ? await validateCookie(cookieRes.cookie)
+    : null;
+  res.json({ ...result, validation });
+});
+
+app.post("/api/netscape-to-appstate", async (req, res) => {
+  const { netscape } = req.body;
+  if (!netscape)
+    return res.status(400).json({ success: false, error: "Missing netscape" });
+  const result = netscapeToAppstate(netscape);
+  if (!result.success) return res.status(400).json(result);
+  const cookieRes = netscapeToCookie(netscape);
+  const validation = cookieRes.success
+    ? await validateCookie(cookieRes.cookie)
+    : null;
+  res.json({ ...result, validation });
 });
 
 app.post("/api/validate", async (req, res) => {
   const { cookie } = req.body;
-  if (!cookie) {
-    return res.status(400).json({ success: false, error: "Missing cookie input" });
-  }
+  if (!cookie)
+    return res.status(400).json({ success: false, error: "Missing cookie" });
   const validation = await validateCookie(cookie);
   res.json({ success: true, validation });
 });
-
-// ---------- Serve frontend ----------
 
 app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-// ---------- Start server ----------
-
 app.listen(PORT, () => {
-  console.log(`\n🚀 FB Cookie Converter running at http://localhost:${PORT}`);
-  console.log(`📦 Environment: ${process.env.NODE_ENV || "development"}\n`);
+  console.log(`\n🚀 FB Converter running at http://localhost:${PORT}\n`);
 });
