@@ -31,7 +31,7 @@ function buildCookieStringFromPairs(pairs) {
   return pairs.map((p) => `${p.key}=${p.value}`).join("; ");
 }
 
-// Compute expiry from `xs` cookie if present
+// Compute expiry (unix seconds) from `xs` cookie if present
 function computeExpiryFromXs(cookies) {
   try {
     const xs = cookies.xs;
@@ -93,7 +93,6 @@ function cookieToAppstate(cookieString) {
         creation: now,
         lastAccessed: now,
       };
-      // attach expiration if available for xs / c_user etc
       if (xsExpiry && (key === "xs" || key === "c_user")) {
         entry.expirationDate = xsExpiry * 1000;
       }
@@ -112,7 +111,6 @@ function cookieToAppstate(cookieString) {
 
 // ============================================================
 //  NETSCAPE (JSON) <-> COOKIE / APPSTATE
-//  Netscape = browser-extension style JSON with `name` field
 // ============================================================
 
 function parseNetscapeJson(input) {
@@ -125,7 +123,6 @@ function parseNetscapeJson(input) {
   if (!Array.isArray(arr)) {
     throw new Error("Netscape must be a JSON array");
   }
-  // Validate basic shape
   for (const c of arr) {
     if (typeof c !== "object" || c === null || !("name" in c)) {
       throw new Error("Each Netscape entry must have a 'name' field");
@@ -151,12 +148,10 @@ function cookieToNetscape(cookieString) {
     const cookies = parseCookieString(cookieString);
     const xsExpiry = computeExpiryFromXs(cookies);
     const nowSec = Math.floor(Date.now() / 1000);
-    // Default 1-year expiry for cookies without specific expiry
     const defaultExpiry = nowSec + 365 * 24 * 3600;
 
     const result = [];
     for (const [name, value] of Object.entries(cookies)) {
-      // Session-only cookies commonly set by FB
       const sessionKeys = new Set([
         "m_pixel_ratio",
         "wd",
@@ -287,7 +282,7 @@ function netscapeToAppstate(netscapeInput) {
 }
 
 // ============================================================
-//  VALIDATION
+//  VALIDATION  (improved — honest about missing cookies)
 // ============================================================
 
 async function validateCookie(cookieString) {
@@ -296,9 +291,15 @@ async function validateCookie(cookieString) {
 
   try {
     const cookies = parseCookieString(cookieString);
-    const required = ["c_user", "xs", "datr", "sb"];
-    const missing = required.filter((r) => !cookies[r]);
 
+    // Tier 1: absolutely required for any FB session
+    const required = ["c_user", "xs", "datr", "sb"];
+    // Tier 2: strongly recommended (missing = likely fails)
+    const recommended = ["dbln", "oo", "fr", "pas"];
+    // Tier 3: session-state cookies (nice to have)
+    const sessionCookies = ["ps_l", "ps_n", "wd", "dpr", "locale"];
+
+    const missing = required.filter((r) => !cookies[r]);
     if (missing.length > 0) {
       push("error", `LASPAG — Missing required cookies: ${missing.join(", ")}`);
       return { valid: false, status: "invalid", log };
@@ -306,8 +307,29 @@ async function validateCookie(cookieString) {
 
     push("success", `c_user: ${cookies.c_user}`);
     push("success", `xs: ${(cookies.xs || "").slice(0, 30)}...`);
+    if (cookies.sb) push("success", `sb: ${cookies.sb}`);
+    if (cookies.datr) push("success", `datr: ${cookies.datr.slice(0, 12)}...`);
 
-    // expiry check
+    // Check recommended cookies
+    const missingRecommended = recommended.filter((r) => !cookies[r]);
+    if (missingRecommended.length > 0) {
+      push(
+        "warn",
+        `Missing recommended cookies: ${missingRecommended.join(
+          ", "
+        )} — session may fail validation`
+      );
+    } else {
+      push("success", `All recommended cookies present (dbln, oo, fr, pas)`);
+    }
+
+    // Report session cookies present
+    const presentSession = sessionCookies.filter((c) => cookies[c]);
+    if (presentSession.length > 0) {
+      push("info", `Session cookies present: ${presentSession.join(", ")}`);
+    }
+
+    // Expiry check via xs timestamp
     try {
       const xsDecoded = decodeURIComponent(cookies.xs);
       const xsParts = xsDecoded.split(":");
@@ -323,9 +345,10 @@ async function validateCookie(cookieString) {
             );
             return { valid: false, status: "expired", log };
           } else {
+            const daysLeft = Math.floor((expiry - current) / 86400);
             push(
               "success",
-              `Cookie expires on: ${expiryDate.toLocaleString()}`
+              `xs expiry: ${expiryDate.toLocaleString()} (${daysLeft} days left)`
             );
           }
         }
@@ -334,7 +357,24 @@ async function validateCookie(cookieString) {
       push("warn", `Could not parse xs expiry: ${e.message}`);
     }
 
-    // live check
+    // If recommended cookies are missing, short-circuit with a hint
+    if (missingRecommended.length > 0) {
+      push(
+        "warn",
+        "Skipping live API check — incomplete cookie set will almost certainly fail"
+      );
+      return {
+        valid: false,
+        status: "unknown",
+        log,
+        hint:
+          "Your cookie is missing " +
+          missingRecommended.join(" / ") +
+          ". Re-export from a full logged-in browser session (DevTools → Application → Cookies → facebook.com), or copy the complete Cookie header from a working request.",
+      };
+    }
+
+    // Live check with Facebook
     push("info", "Testing with Facebook API...");
     try {
       const res = await axios.get("https://www.facebook.com/me", {
@@ -342,6 +382,9 @@ async function validateCookie(cookieString) {
           Cookie: cookieString,
           "User-Agent":
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          Accept:
+            "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "Accept-Language": "en-US,en;q=0.9",
         },
         timeout: 15000,
         maxRedirects: 5,
@@ -350,9 +393,14 @@ async function validateCookie(cookieString) {
 
       const finalUrl = res.request?.res?.responseUrl || "";
       if (finalUrl.includes("login") || finalUrl.includes("checkpoint")) {
-        push("error", "LASPAG — Redirected to login/checkpoint (invalid cookie)");
+        push("error", "LASPAG — Redirected to login/checkpoint");
         return { valid: false, status: "invalid", log };
       } else if (res.status === 200) {
+        const body = typeof res.data === "string" ? res.data : "";
+        const userIdMatch = body.match(/"USER_ID":"(\d+)"/);
+        if (userIdMatch) {
+          push("success", `Confirmed account ID: ${userIdMatch[1]}`);
+        }
         push("success", "VALID — Cookie is working!");
         return { valid: true, status: "valid", log };
       } else {
@@ -361,13 +409,68 @@ async function validateCookie(cookieString) {
       }
     } catch (e) {
       push("warn", `Network error during validation: ${e.message}`);
-      push("info", "Cookie format looks valid (offline check passed)");
+      push(
+        "warn",
+        "Live check failed — this does not mean the cookie is invalid, just that FB couldn't be reached"
+      );
       return { valid: null, status: "offline", log };
     }
   } catch (e) {
     push("error", `Validation error: ${e.message}`);
     return { valid: false, status: "error", log };
   }
+}
+
+// ============================================================
+//  COOKIE DIFF TOOL
+// ============================================================
+
+function diffCookies(cookieA, cookieB) {
+  const a = parseCookieString(cookieA);
+  const b = parseCookieString(cookieB);
+
+  const keysA = new Set(Object.keys(a));
+  const keysB = new Set(Object.keys(b));
+  const allKeys = new Set([...keysA, ...keysB]);
+
+  const missingInB = []; // present in A, missing in B
+  const missingInA = []; // present in B, missing in A
+  const differentValues = [];
+  const matching = [];
+
+  for (const k of allKeys) {
+    const inA = keysA.has(k);
+    const inB = keysB.has(k);
+    if (inA && !inB) missingInB.push(k);
+    else if (!inA && inB) missingInA.push(k);
+    else {
+      if (a[k] === b[k]) matching.push(k);
+      else
+        differentValues.push({
+          key: k,
+          valueA: a[k],
+          valueB: b[k],
+        });
+    }
+  }
+
+  // Critical cookie presence check
+  const critical = ["c_user", "xs", "sb", "datr", "dbln", "oo", "fr", "pas"];
+  const criticalStatus = critical.map((k) => ({
+    key: k,
+    inA: keysA.has(k),
+    inB: keysB.has(k),
+  }));
+
+  return {
+    totalA: keysA.size,
+    totalB: keysB.size,
+    missingInB,
+    missingInA,
+    matching: matching.sort(),
+    differentValues,
+    criticalStatus,
+  };
 }
 
 // ============================================================
@@ -420,7 +523,6 @@ app.post("/api/appstate-to-netscape", async (req, res) => {
     return res.status(400).json({ success: false, error: "Missing appstate" });
   const result = appstateToNetscape(appstate);
   if (!result.success) return res.status(400).json(result);
-  // Build cookie from appstate for validation
   const cookieRes = appstateToCookie(appstate);
   const validation = cookieRes.success
     ? await validateCookie(cookieRes.cookie)
@@ -448,6 +550,25 @@ app.post("/api/validate", async (req, res) => {
   const validation = await validateCookie(cookie);
   res.json({ success: true, validation });
 });
+
+app.post("/api/diff", async (req, res) => {
+  const { cookieA, cookieB } = req.body;
+  if (!cookieA || !cookieB) {
+    return res
+      .status(400)
+      .json({ success: false, error: "Provide cookieA and cookieB" });
+  }
+  try {
+    const diff = diffCookies(cookieA, cookieB);
+    res.json({ success: true, diff });
+  } catch (e) {
+    res.status(400).json({ success: false, error: e.message });
+  }
+});
+
+// ============================================================
+//  SERVE FRONTEND
+// ============================================================
 
 app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
